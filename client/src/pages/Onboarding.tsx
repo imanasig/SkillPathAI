@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -7,7 +7,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { geminiService } from "@/lib/gemini";
-import { insertProfileSchema } from "@shared/schema";
+import { insertProfileSchema, Profile } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,7 +90,7 @@ export default function Onboarding() {
   const [isGeneratingRecommendations, setIsGeneratingRecommendations] = useState(false);
 
   // Check if profile already exists
-  const { data: existingProfile, isLoading: profileLoading } = useQuery({
+  const { data: existingProfile, isLoading: profileLoading } = useQuery<Profile>({
     queryKey: ['/api/profile', user?.id],
     enabled: !!user,
   });
@@ -112,7 +112,7 @@ export default function Onboarding() {
   });
 
   // Pre-fill form with existing profile data
-  React.useEffect(() => {
+  useEffect(() => {
     if (existingProfile) {
       form.reset({
         ...existingProfile,
